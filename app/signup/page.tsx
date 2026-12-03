@@ -1,3 +1,4 @@
+
 "use client";
 
 import Image from "next/image";
@@ -64,7 +65,6 @@ export default function Signup() {
       return;
     }
 
-    // Home page ko search query ke saath open karega
     window.location.href = `/?search=${encodeURIComponent(query)}`;
   }
 
@@ -75,14 +75,14 @@ export default function Signup() {
 
   return (
     <main className="site">
+      {/* HEADER */}
       <header className="header">
-        {/* Logo */}
         <div className="logo">
           Euphoria
           <small>FEEL THE STYLE</small>
         </div>
 
-        {/* Working Search */}
+        {/* SEARCH */}
         <div className="search">
           {searchOpen ? (
             <form onSubmit={handleSearch} className="search-form">
@@ -119,7 +119,7 @@ export default function Signup() {
         </div>
 
         <nav className="header-right">
-          {/* Working English Dropdown */}
+          {/* LANGUAGE */}
           <div className="language-wrapper">
             <button
               type="button"
@@ -152,7 +152,7 @@ export default function Signup() {
             )}
           </div>
 
-          {/* Login */}
+          {/* LOGIN */}
           <button
             type="button"
             className="header-btn"
@@ -161,35 +161,36 @@ export default function Signup() {
             Login
           </button>
 
-          {/* Sign Up */}
-          <button type="button" className="header-btn active">
+          {/* SIGN UP */}
+          <button
+            type="button"
+            className="header-btn active"
+          >
             Sign Up
           </button>
         </nav>
       </header>
 
-      
-        {/* Sign Up Image */}
-  <section className="login-page">
-  {/* Sign Up Image */}
-  <div className="visual">
-    <Image
-      src="/images/auth/bert-b-rhNf6hB41s-unsplash 2.png"
-      alt="Euphoria fashion"
-      fill
-      priority
-      sizes="50vw"
-      objectFit="contain"
-    />
-  </div>
+      {/* SIGNUP PAGE */}
+      <section className="login-page">
+        {/* IMAGE */}
+        <div className="visual">
+          <Image
+            src="/images/auth/bert-b-rhNf6hB41s-unsplash 2.png"
+            alt="Euphoria fashion"
+            fill
+            priority
+            sizes="(max-width: 768px) 100vw, 48vw"
+            style={{ objectFit: "contain" }}
+          />
+        </div>
 
-
-        {/* Sign Up Form */}
+        {/* SIGNUP FORM */}
         <section className="form-panel">
           <div className="form-inner">
             <h1>Sign Up</h1>
 
-            {/* Google Sign Up */}
+            {/* GOOGLE SIGNUP */}
             <button
               type="button"
               className="social google"
@@ -199,7 +200,7 @@ export default function Signup() {
                 })
               }
             >
-              ⓖ &nbsp; Continue With Google
+              G &nbsp; Continue With Google
             </button>
 
             <div className="divider">
@@ -207,8 +208,10 @@ export default function Signup() {
             </div>
 
             <form onSubmit={submit}>
-              {/* Full Name */}
-              <label className="label">Full name</label>
+              {/* FULL NAME */}
+              <label className="label">
+                Full name
+              </label>
 
               <input
                 className="field"
@@ -218,8 +221,10 @@ export default function Signup() {
                 required
               />
 
-              {/* Email */}
-              <label className="label">Email address</label>
+              {/* EMAIL */}
+              <label className="label">
+                Email address
+              </label>
 
               <input
                 className="field"
@@ -230,8 +235,10 @@ export default function Signup() {
                 required
               />
 
-              {/* Password */}
-              <label className="label">Password</label>
+              {/* PASSWORD */}
+              <label className="label">
+                Password
+              </label>
 
               <div className="pass-wrap">
                 <input
@@ -252,7 +259,7 @@ export default function Signup() {
                 </button>
               </div>
 
-              {/* Message */}
+              {/* MESSAGE */}
               {message && (
                 <div
                   className={
@@ -265,16 +272,17 @@ export default function Signup() {
                 </div>
               )}
 
-              {/* Create Account */}
+              {/* CREATE ACCOUNT */}
               <button
                 className="signin"
                 type="submit"
                 disabled={loading}
               >
-                {loading ? "Creating…" : "Create Account"}
+                {loading ? "Creating..." : "Create Account"}
               </button>
             </form>
 
+            {/* BOTTOM */}
             <div className="bottom">
               Already have an account?{" "}
               <a href="/login">Sign in</a>
@@ -282,6 +290,100 @@ export default function Signup() {
           </div>
         </section>
       </section>
+
+      {/* RESPONSIVE MOBILE STYLING */}
+      <style jsx global>{`
+        @media screen and (max-width: 768px) {
+          .site {
+            width: 100%;
+            min-height: 100vh;
+            min-height: 100svh;
+            overflow-x: hidden;
+          }
+
+          .login-page {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            min-height: auto;
+          }
+
+          .visual {
+            position: relative;
+            width: 100%;
+            height: clamp(260px, 55vw, 390px);
+            min-height: 0;
+            flex: none;
+            overflow: hidden;
+          }
+
+          .form-panel {
+            width: 100%;
+            height: auto;
+            min-height: 450px;
+            padding: 40px 7%;
+            box-sizing: border-box;
+            overflow: visible;
+          }
+
+          .form-inner {
+            width: 100%;
+            max-width: 450px;
+            margin: 0 auto;
+          }
+
+          .form-inner .field {
+            max-width: 100%;
+            box-sizing: border-box;
+          }
+
+          .pass-wrap {
+            width: 100%;
+            box-sizing: border-box;
+          }
+
+          .pass-wrap .field {
+            width: 100%;
+          }
+
+          .signin,
+          .social {
+            max-width: 100%;
+            box-sizing: border-box;
+          }
+
+          .header {
+            flex-wrap: wrap;
+          }
+
+          .header-right {
+            max-width: 100%;
+          }
+        }
+
+        @media screen and (max-width: 480px) {
+          .visual {
+            height: 260px;
+          }
+
+          .form-panel {
+            padding: 32px 6%;
+          }
+
+          .form-inner {
+            max-width: 100%;
+          }
+
+          .header {
+            width: 100%;
+          }
+
+          .search-form input {
+            min-width: 0;
+            max-width: 100%;
+          }
+        }
+      `}</style>
     </main>
   );
 }
