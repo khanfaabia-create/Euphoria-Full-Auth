@@ -63,7 +63,7 @@ export default function HomeClient() {
           background: white;
           border-bottom: 1px solid #eee;
           gap: 20px;
-          flex-wrap: wrap;
+          flex-wrap: nowrap;
         }
 
         .logo-image {
@@ -632,7 +632,7 @@ export default function HomeClient() {
           display: flex;
           align-items: center;
           gap: 15px;
-          flex-wrap: wrap;
+          flex-wrap: nowrap;
         }
 
         .app-buttons a {
@@ -705,7 +705,7 @@ export default function HomeClient() {
 
         .popular-links {
           display: flex;
-          flex-wrap: wrap;
+          flex-wrap: nowrap;
           gap: 20px;
           padding-top: 22px;
         }
