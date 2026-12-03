@@ -1,0 +1,110 @@
+            padding: 15px 0;
+            gap: 10px;
+          }
+
+          .cart-product-image {
+            width: 65px;
+            height: 78px;
+          }
+
+          .cart-product-info h3 {
+            font-size: 12px;
+          }
+
+          .cart-product-info p {
+            font-size: 10px;
+          }
+
+          .cart-price,
+          .cart-line-total,
+          .cart-shipping {
+            font-size: 11px;
+          }
+
+          .quantity-control {
+            min-width: 78px;
+            height: 30px;
+            gap: 8px;
+            padding: 0 7px;
+          }
+
+          .cart-delete svg {
+            width: 18px;
+            height: 18px;
+          }
+
+          .mobile-label {
+            display: none;
+          }
+
+          .cart-bottom {
+            grid-template-columns: 1fr;
+          }
+
+          .cart-discount {
+            padding: 30px 7%;
+          }
+
+          .cart-total-box {
+            padding: 28px 7% 0;
+          }
+
+          .footer-top {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 30px 20px;
+          }
+
+          .footer-column h3 {
+            font-size: 16px;
+            margin-bottom: 18px;
+          }
+
+          .footer-column > a {
+            font-size: 11px;
+          }
+
+          .footer-location {
+            grid-column: 1 / -1;
+          }
+
+          .download-app {
+            margin-top: 25px;
+          }
+
+          .need-help-section {
+            padding: 35px 6% 25px;
+          }
+        }
+
+        /* SMALL MOBILE */
+
+        @media (max-width: 400px) {
+          .cart-search {
+            width: 105px;
+          }
+
+          .cart-nav {
+            gap: 13px;
+          }
+
+          .coupon-input {
+            width: 100%;
+            max-width: 260px;
+          }
+
+          .footer-top {
+            grid-template-columns: 1fr 1fr;
+          }
+
+          .app-buttons {
+            gap: 12px;
+          }
+
+          .popular-categories summary {
+            font-size: 15px;
+          }
+        }
+      `}</style>
+    </main>
+  );
+}

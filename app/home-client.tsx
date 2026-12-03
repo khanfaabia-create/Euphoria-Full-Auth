@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from "react";
@@ -89,15 +88,35 @@ export default function HomeClient() {
           width: 210px;
         }
 
-        .icons {
+        /* HEADER ICONS - UPDATED */
+
+        .header-icons {
           display: flex;
+          align-items: center;
+          justify-content: center;
           gap: 10px;
+          flex-shrink: 0;
         }
 
-        .icons a {
+        .header-icons a {
+          width: 42px;
+          height: 42px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
           background: #f5f5f5;
-          padding: 12px;
           border-radius: 8px;
+          overflow: hidden;
+          text-decoration: none;
+          flex-shrink: 0;
+        }
+
+        .header-icons img {
+          display: block;
+          width: 100%;
+          height: 100%;
+          object-fit: contain;
+          object-position: center;
         }
 
         /* HERO */
@@ -804,6 +823,17 @@ export default function HomeClient() {
             width: 100%;
           }
 
+          .header-icons {
+            width: 100%;
+            justify-content: flex-end;
+            gap: 10px;
+          }
+
+          .header-icons a {
+            width: 40px;
+            height: 40px;
+          }
+
           .section {
             padding: 30px 4%;
           }
@@ -974,6 +1004,11 @@ export default function HomeClient() {
             font-size: 17px;
           }
 
+          .popular-arrow img {
+            width: 20px;
+            height: 20px;
+          }
+
           .footer-copyright {
             font-size: 11px;
             line-height: 1.7;
@@ -1013,13 +1048,17 @@ export default function HomeClient() {
           }}
         />
 
-        <div className="icons">
-          <a href="/wishlist">
-            ♡ {wishlist.length > 0 ? wishlist.length : ""}
+        <div className="header-icons">
+          <a href="/wishlist" title="Wishlist">
+            <img src="/images/auth/Component 1.png" alt="Wishlist" />
           </a>
-          <a href="/login">👤</a>
-          <a href="/cart">
-            🛒 {cart.length > 0 ? cart.length : ""}
+
+          <a href="/login" title="Account">
+            <img src="/images/auth/Component 2.png" alt="Account" />
+          </a>
+
+          <a href="/cart" title="Cart">
+            <img src="/images/auth/Component 3.png" alt="Cart" />
           </a>
         </div>
       </header>
@@ -1244,10 +1283,18 @@ export default function HomeClient() {
               <a href="mailto:support@euphoria.in">Career</a>
 
               <div className="footer-social">
-                <a href="https://www.facebook.com/" target="_blank" rel="noreferrer">f</a>
-                <a href="https://www.instagram.com/" target="_blank" rel="noreferrer">◎</a>
-                <a href="https://x.com/" target="_blank" rel="noreferrer">♥</a>
-                <a href="https://www.linkedin.com/" target="_blank" rel="noreferrer">in</a>
+                <a href="https://www.facebook.com/" target="_blank" rel="noreferrer">
+                  <img src="/images/auth/Group 10.png" alt="Facebook" />
+                </a>
+                <a href="https://www.instagram.com/" target="_blank" rel="noreferrer">
+                  <img src="/images/auth/Group 11.png" alt="Instagram" />
+                </a>
+                <a href="https://x.com/" target="_blank" rel="noreferrer">
+                  <img src="/images/auth/Group 12.png" alt="Twitter" />
+                </a>
+                <a href="https://www.linkedin.com/" target="_blank" rel="noreferrer">
+                  <img src="/images/auth/Group 13.png" alt="LinkedIn" />
+                </a>
               </div>
             </div>
 
@@ -1290,19 +1337,11 @@ export default function HomeClient() {
 
                 <div className="app-buttons">
                   <a href="https://play.google.com/store" target="_blank" rel="noreferrer">
-                    <span className="app-icon">▶</span>
-                    <span>
-                      <small>android app on</small>
-                      <strong>Google Play</strong>
-                    </span>
+                    <img src="/images/auth/Group (2).png" alt="Google Play" />
                   </a>
 
                   <a href="https://www.apple.com/app-store/" target="_blank" rel="noreferrer">
-                    <span className="app-icon">▣</span>
-                    <span>
-                      <small>Available on the</small>
-                      <strong>App Store</strong>
-                    </span>
+                    <img src="/images/auth/Group.png" alt="App Store" />
                   </a>
                 </div>
               </div>
@@ -1315,7 +1354,12 @@ export default function HomeClient() {
           <details className="popular-categories">
             <summary>
               <span>Popular Categories</span>
-              <span className="popular-arrow">⌄</span>
+              <span className="popular-arrow">
+                <img
+                  src="/images/auth/Icon.png"
+                  alt="Expand Categories"
+                />
+              </span>
             </summary>
 
             <div className="popular-links">
@@ -1331,6 +1375,7 @@ export default function HomeClient() {
           <div className="footer-copyright">
             Copyright © 2023 Euphoria Folks Pvt Ltd. All rights reserved.
           </div>
+
         </div>
       </footer>
     </main>
