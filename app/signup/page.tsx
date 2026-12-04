@@ -2,7 +2,7 @@
 "use client";
 
 import Image from "next/image";
-import { FormEvent, useState } from "react";
+import { FormEvent, ChangeEvent, useState } from "react";
 import { signIn } from "next-auth/react";
 
 export default function Signup() {
@@ -11,17 +11,32 @@ export default function Signup() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
+  const [messageType, setMessageType] = useState<"success" | "error" | "">("");
   const [loading, setLoading] = useState(false);
 
-  const [searchOpen, setSearchOpen] = useState(false);
   const [search, setSearch] = useState("");
-
-  const [langOpen, setLangOpen] = useState(false);
   const [language, setLanguage] = useState("English (United States)");
 
-  async function submit(e: FormEvent) {
+  function handleSearch(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const query = search.trim();
+
+    if (!query) return;
+
+    window.location.href = `/?search=${encodeURIComponent(query)}`;
+  }
+
+  async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setMessage("");
+    setMessageType("");
+
+    if (!name.trim() || !email.trim() || !password) {
+      setMessage("Please fill in all fields.");
+      setMessageType("error");
+      return;
+    }
+
     setLoading(true);
 
     try {
@@ -30,264 +45,50 @@ export default function Signup() {
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ name, email, password }),
+        body: JSON.stringify({
+          name: name.trim(),
+          email: email.trim().toLowerCase(),
+          password,
+        }),
       });
 
       const d = await r.json();
-      setMessage(d.message);
 
-      if (r.ok) {
-        setTimeout(() => {
-          window.location.href = "/login";
-        }, 700);
+      if (!r.ok) {
+        setMessage(d.message || "Unable to create account.");
+        setMessageType("error");
+        return;
       }
+
+      setMessage(d.message || "Account created successfully!");
+      setMessageType("success");
+
+      window.setTimeout(() => {
+        window.location.href = "/login";
+      }, 700);
     } catch {
       setMessage("Unable to create account.");
+      setMessageType("error");
     } finally {
       setLoading(false);
     }
   }
 
-  function handleSearch(e: FormEvent) {
-    e.preventDefault();
-    const query = search.trim();
-
-    if (!query) {
-      setSearchOpen(false);
-      return;
-    }
-
-    window.location.href = `/?search=${encodeURIComponent(query)}`;
+  function handleLanguageChange(e: ChangeEvent<HTMLSelectElement>) {
+    setLanguage(e.target.value);
   }
 
   return (
     <main className="signup-site">
-
-      {/* HEADER */}
-      <header className="signup-header">
-
-        <a href="/" className="signup-logo">
-          <span>Euphoria</span>
-          <small>FEEL THE STYLE</small>
-        </a>
-
-        <div className="signup-search">
-          {searchOpen ? (
-            <form onSubmit={handleSearch} className="signup-search-form">
-              <span>⌕</span>
-              <input
-                autoFocus
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search"
-              />
-              <button
-                type="button"
-                onClick={() => {
-                  setSearch("");
-                  setSearchOpen(false);
-                }}
-              >
-                ×
-              </button>
-            </form>
-          ) : (
-            <button
-              className="signup-search-button"
-              type="button"
-              onClick={() => setSearchOpen(true)}
-            >
-              ⌕ <span>Search</span>
-            </button>
-          )}
-        </div>
-
-        <nav className="signup-nav">
-
-          <div className="signup-language">
-            <button
-              type="button"
-              className="signup-lang-button"
-              onClick={() => setLangOpen(!langOpen)}
-            >
-              {language} <span>⌄</span>
-            </button>
-
-            {langOpen && (
-              <div className="signup-language-menu">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setLanguage("English (United States)");
-                    setLangOpen(false);
-                  }}
-                >
-                  English (United States)
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    setLanguage("English (United Kingdom)");
-                    setLangOpen(false);
-                  }}
-                >
-                  English (United Kingdom)
-                </button>
-              </div>
-            )}
-          </div>
-
-          <button
-            className="signup-header-btn"
-            type="button"
-            onClick={() => window.location.href = "/login"}
-          >
-            Login
-          </button>
-
-          <button
-            className="signup-header-btn selected"
-            type="button"
-          >
-            Sign Up
-          </button>
-
-        </nav>
-      </header>
-
-      {/* MAIN CONTENT */}
-      <section className="signup-main">
-
-        {/* LEFT IMAGE */}
-        <div className="signup-visual">
-          <Image
-            src="/images/auth/bert-b-rhNf6hB41s-unsplash 2.png"
-            alt="Euphoria fashion"
-            fill
-            priority
-            sizes="(max-width: 768px) 100vw, 50vw"
-            style={{ objectFit: "cover" }}
-          />
-        </div>
-
-        {/* RIGHT FORM */}
-        <div className="signup-form-panel">
-
-          <div className="signup-form-inner">
-
-            <h1>Sign Up</h1>
-
-            <p className="signup-subtitle">
-              Create your account and discover your style.
-            </p>
-
-            {/* GOOGLE */}
-            <button
-              type="button"
-              className="signup-google"
-              onClick={() =>
-                signIn("google", {
-                  callbackUrl: "/",
-                })
-              }
-            >
-              <span className="google-letter">G</span>
-              Continue With Google
-            </button>
-
-            {/* DIVIDER */}
-            <div className="signup-divider">
-              <span>OR</span>
-            </div>
-
-            {/* FORM */}
-            <form onSubmit={submit} className="signup-form">
-
-              <div className="signup-input-group">
-                <label htmlFor="signup-name">Full name</label>
-                <input
-                  id="signup-name"
-                  type="text"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="Your name"
-                  autoComplete="name"
-                  required
-                />
-              </div>
-
-              <div className="signup-input-group">
-                <label htmlFor="signup-email">Email address</label>
-                <input
-                  id="signup-email"
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="you@example.com"
-                  autoComplete="email"
-                  required
-                />
-              </div>
-
-              <div className="signup-input-group">
-                <label htmlFor="signup-password">Password</label>
-
-                <div className="signup-password-wrap">
-                  <input
-                    id="signup-password"
-                    type={show ? "text" : "password"}
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Create a password"
-                    autoComplete="new-password"
-                    required
-                  />
-
-                  <button
-                    type="button"
-                    onClick={() => setShow(!show)}
-                  >
-                    {show ? "Hide" : "Show"}
-                  </button>
-                </div>
-              </div>
-
-              {message && (
-                <div
-                  className={
-                    message.toLowerCase().includes("success")
-                      ? "signup-success"
-                      : "signup-error"
-                  }
-                  role="status"
-                >
-                  {message}
-                </div>
-              )}
-
-              <button
-                className="signup-create-btn"
-                type="submit"
-                disabled={loading}
-              >
-                {loading ? "Creating..." : "Create Account"}
-              </button>
-
-            </form>
-
-            <div className="signup-bottom">
-              Already have an account?
-              <a href="/login">Sign in</a>
-            </div>
-
-          </div>
-        </div>
-
-      </section>
-
-      {/* COMPLETE PAGE STYLING */}
       <style jsx global>{`
+        html,
+        body {
+          margin: 0;
+          padding: 0;
+          width: 100%;
+          min-width: 320px;
+          overflow-x: hidden;
+        }
 
         * {
           box-sizing: border-box;
@@ -295,243 +96,215 @@ export default function Signup() {
 
         .signup-site {
           width: 100%;
-          min-height: 100vh;
+          height: 100vh;
+          height: 100svh;
+          min-height: 600px;
+          display: flex;
+          flex-direction: column;
+          overflow: hidden;
           background: #fff;
           color: #333;
-          overflow-x: hidden;
-          font-family: Arial, Helvetica, sans-serif;
+          font-family: Arial, sans-serif;
         }
 
         /* HEADER */
-
         .signup-header {
           width: 100%;
-          min-height: 88px;
-          padding: 14px 5%;
-          display: flex;
+          height: 76px;
+          min-height: 76px;
+          flex: 0 0 76px;
+          display: grid;
+          grid-template-columns: 155px 184px minmax(0, 1fr);
           align-items: center;
-          justify-content: space-between;
-          gap: 25px;
+          gap: 24px;
+          padding: 8px 4%;
+          border-bottom: 1px solid #e5e5e5;
           background: #fff;
-          border-bottom: 1px solid #eee;
-          position: relative;
-          z-index: 10;
         }
 
+        /* ORIGINAL EUPHORIA LOGO */
         .signup-logo {
-          display: flex;
-          flex-direction: column;
-          text-decoration: none;
-          color: #333;
+          width: 155px;
+          height: 58px;
+          display: block;
           flex-shrink: 0;
         }
 
-        .signup-logo span {
-          font-size: 30px;
-          font-weight: 800;
-          letter-spacing: -1px;
-        }
-
-        .signup-logo small {
-          font-size: 10px;
-          letter-spacing: 3px;
-          margin-top: 2px;
-        }
-
+        /* SEARCH: 184 x 46 */
         .signup-search {
-          flex: 1;
-          max-width: 330px;
-        }
-
-        .signup-search-button,
-        .signup-search-form {
-          width: 100%;
-          height: 44px;
-          display: flex;
-          align-items: center;
-          gap: 10px;
-          padding: 0 15px;
-          background: #f6f6f6;
-          border: 1px solid #eee;
-          border-radius: 7px;
-          color: #555;
-          font-size: 15px;
-        }
-
-        .signup-search-button {
-          cursor: pointer;
-          text-align: left;
-        }
-
-        .signup-search-form input {
-          flex: 1;
+          width: 184px;
+          height: 46px;
           min-width: 0;
-          border: none;
-          outline: none;
-          background: transparent;
-          font-size: 14px;
-        }
-
-        .signup-search-form button {
-          border: none;
-          background: transparent;
-          font-size: 22px;
-          cursor: pointer;
-        }
-
-        .signup-nav {
           display: flex;
           align-items: center;
+          gap: 12px;
+          padding: 12px 48px;
+          border: 1px solid #e5e5e5;
+          border-radius: 8px;
+          background: #f5f5f5;
+        }
+
+        .signup-search-icon {
+          flex: 0 0 auto;
+          color: #777;
+          font-size: 18px;
+          line-height: 1;
+        }
+
+        .signup-search input {
+          width: 100%;
+          min-width: 0;
+          padding: 0;
+          border: 0;
+          outline: 0;
+          background: transparent;
+          color: #333;
+          font-size: 13px;
+        }
+
+        .signup-search input::placeholder {
+          color: #777;
+          opacity: 1;
+        }
+
+        .signup-header-right {
+          min-width: 0;
+          display: flex;
+          align-items: center;
+          justify-content: flex-end;
           gap: 12px;
         }
 
         .signup-language {
-          position: relative;
-        }
-
-        .signup-lang-button {
-          border: none;
-          background: transparent;
-          font-size: 13px;
+          width: 175px;
+          max-width: 175px;
+          min-width: 0;
+          padding: 0 5px;
+          border: 0;
+          outline: 0;
+          background: #fff;
           color: #333;
-          cursor: pointer;
-          white-space: nowrap;
-        }
-
-        .signup-language-menu {
-          position: absolute;
-          top: 35px;
-          right: 0;
-          width: 215px;
-          background: white;
-          border: 1px solid #ddd;
-          border-radius: 7px;
-          box-shadow: 0 5px 20px #00000015;
-          z-index: 20;
-          overflow: hidden;
-        }
-
-        .signup-language-menu button {
-          display: block;
-          width: 100%;
-          padding: 12px;
-          border: none;
-          background: white;
-          text-align: left;
-          cursor: pointer;
           font-size: 13px;
-        }
-
-        .signup-language-menu button:hover {
-          background: #f5f5f5;
+          cursor: pointer;
         }
 
         .signup-header-btn {
-          padding: 11px 21px;
-          border: 1px solid #3c4242;
+          min-width: 82px;
+          height: 40px;
+          flex: 0 0 auto;
+          padding: 0 12px;
+          border: 1px solid #8a33fd;
           border-radius: 7px;
-          background: white;
-          color: #333;
+          background: #fff;
+          color: #8a33fd;
           font-size: 14px;
           font-weight: 600;
+          white-space: nowrap;
           cursor: pointer;
         }
 
-        .signup-header-btn.selected {
-          background: #3c4242;
-          color: white;
+        .signup-header-btn:hover {
+          background: #faf7ff;
         }
 
-        /* MAIN LAYOUT */
+        .signup-header-btn.active {
+          border-color: #8a33fd;
+          background: #8a33fd;
+          color: #fff;
+        }
 
-        .signup-main {
+        .signup-header-btn.active:hover {
+          background: #7025d9;
+        }
+
+        /* DESKTOP: 40% IMAGE / 60% FORM */
+        .signup-layout {
           width: 100%;
-          min-height: calc(100vh - 88px);
+          flex: 1 1 auto;
+          min-height: 0;
           display: grid;
-          grid-template-columns: 1fr 1fr;
-          align-items: stretch;
+          grid-template-columns: 40% minmax(0, 60%);
+          overflow: hidden;
         }
-
-        /* IMAGE */
 
         .signup-visual {
           position: relative;
-          min-height: 650px;
           width: 100%;
+          min-width: 0;
+          min-height: 0;
           overflow: hidden;
-          background: #f2eeee;
+          background: #f5f1ed;
         }
 
-        /* FORM PANEL */
+        .signup-visual img {
+          object-fit: contain !important;
+          object-position: center center !important;
+        }
 
         .signup-form-panel {
           width: 100%;
-          min-height: 650px;
+          min-width: 0;
+          height: 100%;
           display: flex;
           align-items: center;
           justify-content: center;
-          padding: 55px 9%;
+          padding: 28px 8%;
           background: #fff;
+          overflow-y: auto;
         }
 
         .signup-form-inner {
           width: 100%;
-          max-width: 440px;
+          max-width: 450px;
           margin: auto;
         }
 
         .signup-form-inner h1 {
-          margin: 0 0 10px;
+          margin: 0 0 20px;
           color: #333;
-          font-size: 38px;
-          font-weight: 700;
+          font-size: clamp(28px, 2.4vw, 36px);
+          font-weight: 800;
           line-height: 1.2;
         }
 
-        .signup-subtitle {
-          color: #777;
-          font-size: 14px;
-          margin: 0 0 28px;
-          line-height: 1.6;
-        }
-
         /* GOOGLE BUTTON */
-
-        .signup-google {
+        .signup-social {
           width: 100%;
-          min-height: 52px;
-          border: 1px solid #ddd;
-          border-radius: 7px;
-          background: white;
-          color: #333;
-          font-size: 15px;
-          font-weight: 600;
+          min-height: 46px;
           display: flex;
           align-items: center;
           justify-content: center;
-          gap: 12px;
+          padding: 11px 14px;
+          margin-bottom: 15px;
+          border: 1px solid #777;
+          border-radius: 7px;
+          background: #fff;
+          color: #333;
+          font-size: 15px;
+          font-weight: 600;
           cursor: pointer;
-          transition: background .2s;
         }
 
-        .signup-google:hover {
-          background: #f8f8f8;
+        .signup-social:hover {
+          background: #faf7ff;
+          border-color: #8a33fd;
         }
 
-        .google-letter {
+        .signup-google-mark {
+          display: inline-block;
+          margin-right: 11px;
+          color: #4285f4;
           font-size: 19px;
           font-weight: 800;
-          color: #4285f4;
         }
 
         /* DIVIDER */
-
         .signup-divider {
           display: flex;
           align-items: center;
           gap: 15px;
-          margin: 25px 0;
-          color: #888;
+          margin: 12px 0 22px;
+          color: #777;
           font-size: 13px;
         }
 
@@ -544,264 +317,499 @@ export default function Signup() {
         }
 
         /* INPUTS */
-
-        .signup-form {
-          width: 100%;
-        }
-
-        .signup-input-group {
-          width: 100%;
-          margin-bottom: 19px;
-        }
-
-        .signup-input-group label {
+        .signup-label {
           display: block;
-          margin-bottom: 9px;
-          color: #333;
+          margin-bottom: 8px;
+          color: #444;
           font-size: 14px;
           font-weight: 600;
         }
 
-        .signup-input-group input {
+        .signup-field {
+          display: block;
           width: 100%;
-          height: 51px;
-          padding: 0 15px;
-          border: 1px solid #ddd;
+          height: 46px;
+          padding: 11px 13px;
+          margin-bottom: 15px;
+          border: 1px solid #777;
           border-radius: 7px;
-          background: white;
+          outline: 0;
+          background: #fff;
           color: #333;
-          font-size: 14px;
-          outline: none;
-          transition: border .2s;
+          font-family: Arial, sans-serif;
+          font-size: 15px;
         }
 
-        .signup-input-group input:focus {
-          border-color: #3c4242;
+        .signup-field:focus {
+          border: 2px solid #8a33fd;
         }
 
-        .signup-input-group input::placeholder {
-          color: #aaa;
-        }
-
-        .signup-password-wrap {
+        .signup-pass-wrap {
           position: relative;
           width: 100%;
         }
 
-        .signup-password-wrap input {
-          padding-right: 65px;
+        .signup-pass-wrap .signup-field {
+          padding-right: 75px;
+          margin-bottom: 5px;
         }
 
-        .signup-password-wrap button {
+        .signup-show {
           position: absolute;
+          top: 13px;
           right: 13px;
-          top: 50%;
-          transform: translateY(-50%);
-          border: none;
+          border: 0;
           background: transparent;
-          color: #555;
+          color: #777;
           font-size: 13px;
+          cursor: pointer;
+        }
+
+        /* CREATE ACCOUNT */
+        .signup-submit {
+          min-width: 145px;
+          min-height: 44px;
+          padding: 10px 23px;
+          margin-top: 17px;
+          border: 0;
+          border-radius: 7px;
+          background: #8a33fd;
+          color: #fff;
+          font-size: 15px;
           font-weight: 600;
           cursor: pointer;
         }
 
-        /* MESSAGES */
-
-        .signup-success,
-        .signup-error {
-          margin: 12px 0;
-          padding: 12px;
-          border-radius: 6px;
-          font-size: 13px;
+        .signup-submit:hover {
+          background: #7025d9;
         }
 
-        .signup-success {
-          color: #176b35;
-          background: #eaf7ed;
-        }
-
-        .signup-error {
-          color: #b42318;
-          background: #fff0ef;
-        }
-
-        /* CREATE BUTTON */
-
-        .signup-create-btn {
-          width: 100%;
-          min-height: 52px;
-          margin-top: 8px;
-          border: none;
-          border-radius: 7px;
-          background: #3c4242;
-          color: white;
-          font-size: 15px;
-          font-weight: 700;
-          cursor: pointer;
-          transition: background .2s;
-        }
-
-        .signup-create-btn:hover {
-          background: #252929;
-        }
-
-        .signup-create-btn:disabled {
-          opacity: .6;
+        .signup-submit:disabled {
+          opacity: .65;
           cursor: not-allowed;
         }
 
-        /* BOTTOM */
+        /* MESSAGES */
+        .signup-error,
+        .signup-success {
+          padding: 11px;
+          margin: 12px 0 0;
+          border-radius: 6px;
+          font-size: 13px;
+          line-height: 1.5;
+          overflow-wrap: anywhere;
+        }
 
+        .signup-error {
+          border: 1px solid #f4bcbc;
+          background: #fff0f0;
+          color: #d00000;
+        }
+
+        .signup-success {
+          border: 1px solid #b9e5c5;
+          background: #effbf2;
+          color: #16803c;
+        }
+
+        /* BOTTOM */
         .signup-bottom {
-          margin-top: 25px;
-          text-align: center;
-          color: #777;
-          font-size: 14px;
+          margin-top: 17px;
+          color: #555;
+          font-size: 13px;
         }
 
         .signup-bottom a {
-          margin-left: 5px;
-          color: #3c4242;
-          font-weight: 700;
-          text-decoration: none;
-        }
-
-        .signup-bottom a:hover {
+          color: #444;
           text-decoration: underline;
         }
 
-        /* TABLET */
+        .signup-bottom a:hover {
+          color: #8a33fd;
+        }
 
-        @media screen and (max-width: 900px) {
-          .signup-header {
-            padding: 14px 3%;
-            gap: 12px;
-          }
-
-          .signup-logo span {
-            font-size: 25px;
-          }
-
-          .signup-nav {
-            gap: 7px;
-          }
-
-          .signup-header-btn {
-            padding: 10px 13px;
-          }
-
+        /* SHORT LAPTOP SCREENS */
+        @media (min-width: 851px) and (max-height: 750px) {
           .signup-form-panel {
-            padding: 40px 7%;
+            padding: 12px 7%;
+          }
+
+          .signup-form-inner h1 {
+            margin-bottom: 14px;
+          }
+
+          .signup-social {
+            min-height: 40px;
+            padding: 8px;
+            margin-bottom: 9px;
+          }
+
+          .signup-divider {
+            margin: 7px 0 13px;
+          }
+
+          .signup-field {
+            height: 41px;
+            margin-bottom: 9px;
+          }
+
+          .signup-pass-wrap .signup-field {
+            margin-bottom: 4px;
+          }
+
+          .signup-submit {
+            min-height: 41px;
+            margin-top: 12px;
+          }
+
+          .signup-bottom {
+            margin-top: 9px;
           }
         }
 
-        /* MOBILE */
-
-        @media screen and (max-width: 768px) {
+        /* TABLET AND MOBILE */
+        @media (max-width: 1100px) and (min-width: 851px) {
           .signup-header {
-            min-height: auto;
-            padding: 14px 16px;
-            display: flex;
-            flex-wrap: wrap;
-            gap: 13px;
+            grid-template-columns: 130px 184px minmax(0, 1fr);
+            gap: 15px;
+            padding-right: 3%;
+            padding-left: 3%;
           }
 
           .signup-logo {
-            order: 1;
+            width: 130px;
+            height: 50px;
           }
 
-          .signup-search {
-            order: 3;
-            flex: 1 0 100%;
-            max-width: 100%;
+          .signup-language {
+            display: none;
           }
 
-          .signup-nav {
-            order: 2;
+          .signup-header-right {
+            gap: 8px;
+          }
+
+          .signup-header-btn {
+            min-width: 76px;
+            padding: 0 9px;
+            font-size: 13px;
+          }
+        }
+
+        @media (max-width: 850px) {
+          .signup-site {
+            height: auto;
+            min-height: 100vh;
+            min-height: 100svh;
+            overflow: visible;
+          }
+
+          .signup-header {
+            height: auto;
+            min-height: 72px;
+            flex: 0 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 12px 4%;
+          }
+
+          .signup-logo {
+            width: 130px;
+            height: 48px;
+          }
+
+          .signup-header-right {
             margin-left: auto;
             gap: 7px;
           }
 
-          .signup-lang-button {
-            font-size: 11px;
-            max-width: 125px;
-            overflow: hidden;
+          .signup-language {
+            display: none;
           }
 
           .signup-header-btn {
-            padding: 9px 12px;
+            min-width: 68px;
+            height: 37px;
+            padding: 0 10px;
             font-size: 12px;
           }
 
-          .signup-main {
+          .signup-search {
+            order: 3;
+            width: 100%;
+            height: 46px;
+            flex: 1 0 100%;
+            padding: 12px 14px;
+          }
+
+          .signup-layout {
             display: flex;
             flex-direction: column;
-            min-height: auto;
+            min-height: 0;
+            flex: 1 0 auto;
+            overflow: visible;
           }
 
           .signup-visual {
             width: 100%;
-            height: 310px;
-            min-height: 0;
-            flex: none;
+            height: 190px;
+            min-height: 190px;
+            flex: 0 0 190px;
+          }
+
+          .signup-visual img {
+            object-fit: cover !important;
+            object-position: center center !important;
           }
 
           .signup-form-panel {
             width: 100%;
-            min-height: auto;
-            padding: 40px 22px 45px;
+            height: auto;
+            min-height: 450px;
+            padding: 35px 7%;
+            overflow: visible;
           }
 
           .signup-form-inner {
-            width: 100%;
-            max-width: 450px;
-          }
-
-          .signup-form-inner h1 {
-            font-size: 32px;
-          }
-
-          .signup-google {
-            min-height: 49px;
+            max-width: 500px;
           }
         }
 
-        /* SMALL MOBILE */
-
-        @media screen and (max-width: 380px) {
+        @media (max-width: 480px) {
           .signup-header {
-            padding: 12px;
+            padding: 12px 4%;
+            gap: 10px;
           }
 
-          .signup-logo span {
-            font-size: 23px;
+          .signup-logo {
+            width: 115px;
+            height: 43px;
           }
 
-          .signup-lang-button {
-            max-width: 105px;
-            font-size: 10px;
+          .signup-header-right {
+            gap: 6px;
           }
 
           .signup-header-btn {
-            padding: 8px 9px;
-            font-size: 11px;
+            min-width: 64px;
+            height: 36px;
+            padding: 0 8px;
+            font-size: 12px;
+          }
+
+          .signup-search {
+            width: 100%;
+            padding: 12px 14px;
           }
 
           .signup-visual {
-            height: 250px;
+            height: 165px;
+            min-height: 165px;
+            flex-basis: 165px;
           }
 
           .signup-form-panel {
-            padding: 32px 17px;
+            min-height: 430px;
+            padding: 30px 6% 42px;
           }
 
           .signup-form-inner h1 {
-            font-size: 29px;
+            font-size: 27px;
+          }
+
+          .signup-social {
+            font-size: 14px;
+          }
+
+          .signup-field {
+            height: 45px;
+            font-size: 14px;
+          }
+
+          .signup-submit {
+            min-height: 45px;
+            font-size: 14px;
           }
         }
-
       `}</style>
 
+      {/* HEADER */}
+      <header className="signup-header">
+        <a href="/" className="signup-logo" aria-label="Euphoria Home">
+          <Image
+            src="/images/auth/Logo.png"
+            alt="Euphoria Logo"
+            width={180}
+            height={65}
+            priority
+            style={{
+              width: "100%",
+              height: "100%",
+              objectFit: "contain",
+              objectPosition: "left center",
+            }}
+          />
+        </a>
+
+        {/* SEARCH */}
+        <form className="signup-search" onSubmit={handleSearch}>
+          <span className="signup-search-icon">⌕</span>
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search"
+            aria-label="Search"
+          />
+        </form>
+
+        {/* LANGUAGE AND HEADER BUTTONS */}
+        <nav className="signup-header-right">
+          <select
+            className="signup-language"
+            value={language}
+            onChange={handleLanguageChange}
+            aria-label="Language"
+          >
+            <option value="English (United States)">English (United States)</option>
+            <option value="English (United Kingdom)">English (United Kingdom)</option>
+            <option value="English (Australia)">English (Australia)</option>
+          </select>
+
+          <button
+            className="signup-header-btn"
+            type="button"
+            onClick={() => {
+              window.location.href = "/login";
+            }}
+          >
+            Login
+          </button>
+
+          <button className="signup-header-btn active" type="button">
+            Sign Up
+          </button>
+        </nav>
+      </header>
+
+      {/* SIGNUP CONTENT */}
+      <section className="signup-layout">
+        {/* LEFT IMAGE */}
+        <div className="signup-visual">
+          <Image
+            src="/images/auth/bert-b-rhNf6hB41s-unsplash 2.png"
+            alt="Euphoria fashion"
+            fill
+            priority
+            sizes="(max-width: 850px) 100vw, 40vw"
+            style={{
+              objectFit: "contain",
+              objectPosition: "center center",
+            }}
+          />
+        </div>
+
+        {/* SIGNUP FORM */}
+        <section className="signup-form-panel">
+          <div className="signup-form-inner">
+            <h1>Sign Up</h1>
+
+            <button
+              className="signup-social"
+              type="button"
+              onClick={() =>
+                signIn("google", {
+                  callbackUrl: "/",
+                })
+              }
+            >
+              <span className="signup-google-mark">G</span>
+              Continue With Google
+            </button>
+
+            <div className="signup-divider">
+              <span>OR</span>
+            </div>
+
+            <form onSubmit={submit}>
+              <label className="signup-label" htmlFor="signup-name">
+                Full name
+              </label>
+              <input
+                id="signup-name"
+                className="signup-field"
+                type="text"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                autoComplete="name"
+                placeholder="Your name"
+                required
+              />
+
+              <label className="signup-label" htmlFor="signup-email">
+                Email address
+              </label>
+              <input
+                id="signup-email"
+                className="signup-field"
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                autoComplete="email"
+                placeholder="you@example.com"
+                required
+              />
+
+              <label className="signup-label" htmlFor="signup-password">
+                Password
+              </label>
+              <div className="signup-pass-wrap">
+                <input
+                  id="signup-password"
+                  className="signup-field"
+                  type={show ? "text" : "password"}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  autoComplete="new-password"
+                  placeholder="Create a password"
+                  required
+                />
+                <button
+                  className="signup-show"
+                  type="button"
+                  onClick={() => setShow((current) => !current)}
+                  aria-label={show ? "Hide password" : "Show password"}
+                >
+                  {show ? "Hide" : "Show"}
+                </button>
+              </div>
+
+              {message && (
+                <div
+                  className={messageType === "success" ? "signup-success" : "signup-error"}
+                  role="status"
+                >
+                  {message}
+                </div>
+              )}
+
+              <button
+                className="signup-submit"
+                type="submit"
+                disabled={loading}
+              >
+                {loading ? "Creating..." : "Create Account"}
+              </button>
+            </form>
+
+            <div className="signup-bottom">
+              Already have an account? <a href="/login">Sign in</a>
+            </div>
+          </div>
+        </section>
+      </section>
     </main>
   );
 }

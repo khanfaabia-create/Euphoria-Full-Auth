@@ -115,42 +115,34 @@ function CheckEmailContent() {
           boxSizing: "border-box",
         }}
       >
-        {/* LOGO */}
-        <button
-          type="button"
-          onClick={() => router.push("/")}
+                {/* ORIGINAL EUPHORIA LOGO */}
+        <a
+          href="/"
+          aria-label="Euphoria Home"
           style={{
-            border: "none",
-            background: "transparent",
-            cursor: "pointer",
-            padding: 0,
+            width: "145px",
+            height: "58px",
             minWidth: "145px",
-            textAlign: "left",
+            flexShrink: 0,
+            display: "flex",
+            alignItems: "center",
+            textDecoration: "none",
           }}
         >
-          <div
+          <Image
+            src="/images/auth/Logo.png"
+            alt="Euphoria Logo"
+            width={180}
+            height={65}
+            priority
             style={{
-              fontFamily: "Georgia, serif",
-              fontSize: "24px",
-              fontStyle: "italic",
-              color: "#222",
-              lineHeight: 1,
+              width: "145px",
+              height: "58px",
+              objectFit: "contain",
+              objectPosition: "left center",
             }}
-          >
-            Euphoria
-          </div>
-
-          <div
-            style={{
-              fontSize: "8px",
-              letterSpacing: "2px",
-              marginTop: "5px",
-              color: "#777",
-            }}
-          >
-            FEEL THE STYLE
-          </div>
-        </button>
+          />
+        </a>
 
         {/* SEARCH BAR */}
         <form

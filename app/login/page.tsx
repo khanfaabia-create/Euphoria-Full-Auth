@@ -1,4 +1,3 @@
-
 "use client";
 
 import Image from "next/image";
@@ -77,8 +76,8 @@ export default function LoginPage() {
 
         .site {
           width: 100%;
-          height: 100vh;
-          height: 100svh;
+          min-height: 100vh;
+          min-height: 100svh;
           display: flex;
           flex-direction: column;
           overflow: hidden;
@@ -86,8 +85,8 @@ export default function LoginPage() {
         }
 
         /* HEADER */
-
         .header {
+          width: 100%;
           height: 76px;
           min-height: 76px;
           flex-shrink: 0;
@@ -100,10 +99,11 @@ export default function LoginPage() {
           background: white;
         }
 
+        /* ORIGINAL EUPHORIA LOGO */
         .logo {
           width: 155px;
           height: 58px;
-          flex-shrink: 0;
+          flex: 0 0 155px;
           display: flex;
           align-items: center;
           justify-content: flex-start;
@@ -117,16 +117,26 @@ export default function LoginPage() {
           object-position: left center;
         }
 
+        /* SEARCH: 184 x 46 */
         .search {
-          width: clamp(190px, 23vw, 280px);
-          height: 42px;
+          width: 184px;
+          min-width: 184px;
+          height: 46px;
+          flex: 0 0 184px;
           display: flex;
           align-items: center;
-          gap: 10px;
-          padding: 0 14px;
+          gap: 12px;
+          padding: 12px 48px;
           background: #f5f5f5;
           border: 1px solid #e5e5e5;
-          border-radius: 7px;
+          border-radius: 8px;
+        }
+
+        .search-icon {
+          flex: 0 0 auto;
+          font-size: 18px;
+          line-height: 1;
+          color: #777;
         }
 
         .search input {
@@ -136,28 +146,34 @@ export default function LoginPage() {
           outline: none;
           background: transparent;
           font-size: 14px;
+          color: #333;
         }
 
-        .search-icon {
-          font-size: 20px;
+        .search input::placeholder {
           color: #777;
         }
 
         .search button {
+          flex: 0 0 auto;
           border: none;
           background: transparent;
+          color: #777;
           cursor: pointer;
-          font-size: 17px;
+          font-size: 16px;
+          padding: 0;
         }
 
+        /* HEADER ACTIONS */
         .header-right {
           display: flex;
           align-items: center;
-          gap: 14px;
+          justify-content: flex-end;
+          gap: 12px;
           flex-shrink: 0;
         }
 
         .lang {
+          width: 175px;
           max-width: 175px;
           border: none;
           outline: none;
@@ -167,16 +183,21 @@ export default function LoginPage() {
         }
 
         .header-btn {
-          min-width: 90px;
+          min-width: 82px;
           height: 40px;
-          padding: 0 16px;
-          border: 1px solid #444;
+          padding: 0 14px;
+          border: 1px solid #8a33fd;
           border-radius: 7px;
           background: white;
           color: #8a33fd;
           font-size: 14px;
           font-weight: 600;
+          white-space: nowrap;
           cursor: pointer;
+        }
+
+        .header-btn:hover {
+          background: #faf7ff;
         }
 
         .header-btn.active {
@@ -185,19 +206,22 @@ export default function LoginPage() {
           border-color: #8a33fd;
         }
 
-        /* LOGIN LAYOUT */
+        .header-btn.active:hover {
+          background: #7025d9;
+        }
 
+        /* LOGIN LAYOUT: 40% IMAGE / 60% FORM */
         .login-page {
           width: 100%;
           flex: 1;
-          min-height: 0;
+          min-height: calc(100vh - 76px);
+          min-height: calc(100svh - 76px);
           display: grid;
-          grid-template-columns: 48% 52%;
+          grid-template-columns: 40% minmax(0, 60%);
           overflow: hidden;
         }
 
-        /* LEFT IMAGE */
-
+        /* IMAGE */
         .visual {
           position: relative;
           width: 100%;
@@ -208,14 +232,14 @@ export default function LoginPage() {
         }
 
         .visual img {
-          object-fit: cover !important;
+          object-fit: contain !important;
           object-position: center center !important;
         }
 
-        /* RIGHT FORM */
-
+        /* FORM PANEL */
         .form-panel {
           width: 100%;
+          min-width: 0;
           height: 100%;
           display: flex;
           align-items: center;
@@ -234,16 +258,20 @@ export default function LoginPage() {
         .form-inner h1 {
           font-size: clamp(28px, 2.4vw, 36px);
           font-weight: 800;
+          line-height: 1.2;
           color: #333;
           margin: 0 0 24px;
         }
 
         /* GOOGLE BUTTON */
-
         .social {
           width: 100%;
           min-height: 44px;
           padding: 12px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 9px;
           background: white;
           border: 1px solid #777;
           border-radius: 7px;
@@ -257,8 +285,13 @@ export default function LoginPage() {
           background: #faf7ff;
         }
 
-        /* DIVIDER */
+        .google-mark {
+          color: #4285f4;
+          font-size: 19px;
+          font-weight: 700;
+        }
 
+        /* DIVIDER */
         .divider {
           display: flex;
           align-items: center;
@@ -277,7 +310,6 @@ export default function LoginPage() {
         }
 
         /* INPUTS */
-
         .label {
           display: block;
           margin-bottom: 8px;
@@ -286,6 +318,7 @@ export default function LoginPage() {
         }
 
         .field {
+          display: block;
           width: 100%;
           height: 46px;
           padding: 11px 13px;
@@ -303,6 +336,7 @@ export default function LoginPage() {
 
         .pass-wrap {
           position: relative;
+          width: 100%;
         }
 
         .pass-wrap .field {
@@ -322,7 +356,6 @@ export default function LoginPage() {
         }
 
         /* FORGOT PASSWORD */
-
         .forgot {
           display: block;
           margin: 10px 0 19px auto;
@@ -340,7 +373,6 @@ export default function LoginPage() {
         }
 
         /* SIGN IN */
-
         .signin {
           min-width: 145px;
           height: 44px;
@@ -363,7 +395,6 @@ export default function LoginPage() {
         }
 
         /* ERROR */
-
         .error {
           padding: 11px;
           color: #d00000;
@@ -390,7 +421,6 @@ export default function LoginPage() {
         }
 
         /* SHORT LAPTOP SCREENS */
-
         @media (min-width: 851px) and (max-height: 750px) {
           .form-panel {
             padding: 12px 7%;
@@ -429,7 +459,6 @@ export default function LoginPage() {
         }
 
         /* TABLET AND MOBILE */
-
         @media (max-width: 850px) {
           .site {
             height: auto;
@@ -449,12 +478,16 @@ export default function LoginPage() {
           .logo {
             width: 130px;
             height: 48px;
+            flex-basis: 130px;
           }
 
           .search {
             order: 3;
             width: 100%;
+            min-width: 0;
+            height: 46px;
             flex: 1 0 100%;
+            padding: 0 14px;
           }
 
           .header-right {
@@ -476,14 +509,16 @@ export default function LoginPage() {
             display: flex;
             flex-direction: column;
             height: auto;
+            min-height: 0;
             flex: none;
             overflow: visible;
           }
 
           .visual {
             width: 100%;
-            height: clamp(260px, 55vw, 390px);
-            min-height: 260px;
+            height: 190px;
+            min-height: 190px;
+            flex: 0 0 190px;
           }
 
           .form-panel {
@@ -502,11 +537,13 @@ export default function LoginPage() {
           .logo {
             width: 115px;
             height: 43px;
+            flex-basis: 115px;
           }
 
           .visual {
-            height: 260px;
-            min-height: 260px;
+            height: 165px;
+            min-height: 165px;
+            flex-basis: 165px;
           }
 
           .form-panel {
@@ -528,28 +565,25 @@ export default function LoginPage() {
       `}</style>
 
       {/* HEADER */}
-
       <header className="header">
-       
-<a href="/" className="logo" aria-label="Euphoria Home">
-  <Image
-    src="/images/auth/Logo.png"
-    alt="Euphoria Logo"
-    width={180}
-    height={65}
-    priority
-    style={{
-      width: "100%",
-      height: "100%",
-      objectFit: "contain",
-    }}
-  />
-</a>
-
+        <a href="/" className="logo" aria-label="Euphoria Home">
+          <Image
+            src="/images/auth/Logo.png"
+            alt="Euphoria Logo"
+            width={180}
+            height={65}
+            priority
+            style={{
+              width: "100%",
+              height: "100%",
+              objectFit: "contain",
+              objectPosition: "left center",
+            }}
+          />
+        </a>
 
         <form className="search" onSubmit={handleSearch}>
           <span className="search-icon">⌕</span>
-
           <input
             type="text"
             value={search}
@@ -557,7 +591,6 @@ export default function LoginPage() {
             placeholder="Search"
             aria-label="Search"
           />
-
           <button type="submit" aria-label="Search">
             ↵
           </button>
@@ -570,15 +603,9 @@ export default function LoginPage() {
             onChange={handleLanguageChange}
             aria-label="Language"
           >
-            <option value="English (United States)">
-              English (United States)
-            </option>
-            <option value="English (United Kingdom)">
-              English (United Kingdom)
-            </option>
-            <option value="English (Australia)">
-              English (Australia)
-            </option>
+            <option value="English (United States)">English (United States)</option>
+            <option value="English (United Kingdom)">English (United Kingdom)</option>
+            <option value="English (Australia)">English (Australia)</option>
           </select>
 
           <button className="header-btn active" type="button">
@@ -598,7 +625,6 @@ export default function LoginPage() {
       </header>
 
       {/* LOGIN CONTENT */}
-
       <section className="login-page">
         <div className="visual">
           <Image
@@ -606,10 +632,10 @@ export default function LoginPage() {
             alt="Euphoria fashion"
             fill
             priority
-            sizes="(max-width: 850px) 100vw, 48vw"
+            sizes="(max-width: 850px) 100vw, 40vw"
             style={{
-              objectFit: "cover",
-              objectPosition: "center",
+              objectFit: "contain",
+              objectPosition: "center center",
             }}
           />
         </div>
@@ -627,14 +653,15 @@ export default function LoginPage() {
                 })
               }
             >
-              ⓖ &nbsp; Continue With Google
+              <span className="google-mark">G</span>
+              <span>Continue With Google</span>
             </button>
 
             <div className="divider">
               <span>OR</span>
             </div>
 
-            {error && <div className="error">{error}</div>}
+            {error && <div className="error" role="alert">{error}</div>}
 
             <form onSubmit={submit}>
               <label className="label" htmlFor="email">
@@ -672,6 +699,7 @@ export default function LoginPage() {
                   className="show"
                   type="button"
                   onClick={() => setShow(!show)}
+                  aria-label={show ? "Hide password" : "Show password"}
                 >
                   {show ? "Hide" : "Show"}
                 </button>
@@ -698,8 +726,7 @@ export default function LoginPage() {
             </form>
 
             <div className="bottom">
-              Don't have an account?{" "}
-              <a href="/signup">Sign up</a>
+              Don&apos;t have an account? <a href="/signup">Sign up</a>
             </div>
           </div>
         </section>
